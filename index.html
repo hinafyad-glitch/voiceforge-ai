@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoiceForge AI Studio</title>
+<style>
+:root{--bg:#05070d;--panel:#0c111b;--border:rgba(255,255,255,.1);--text:#f5f7ff;--muted:#8994a8;--accent:#7657ff;--accent2:#00d9ff;--green:#27dc8b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:radial-gradient(circle at 0 0,rgba(118,87,255,.22),transparent 30%),radial-gradient(circle at 100% 0,rgba(0,217,255,.14),transparent 28%),var(--bg);color:var(--text);min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:1700px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}.logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand h1{font-size:22px}.brand p{font-size:11px;color:var(--muted);margin-top:5px}
+.btn{border:1px solid var(--border);background:rgba(255,255,255,.045);color:var(--text);border-radius:12px;padding:11px 16px}
+.primary{border:0;background:linear-gradient(135deg,var(--accent),#4d36dc)}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(350px,.75fr);gap:22px}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--border);border-radius:22px;backdrop-filter:blur(24px)}
+.editor{padding:24px}.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.title h2{font-size:18px}.title span{font-size:11px;color:var(--muted)}
+.text-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:#080c13;border:1px solid var(--border);border-radius:17px;padding:15px}
+.box label{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#b9c2d1;margin-bottom:10px}.box label span{font-size:9px;color:var(--accent2)}
+textarea{width:100%;min-height:180px;resize:vertical;outline:0;border:0;background:transparent;color:var(--text);line-height:1.65;font-size:14px}
+textarea::placeholder{color:#566174}.script-box{margin-top:14px}.script-box textarea{min-height:240px}
+.quick-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.tag{padding:7px 10px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,.035);color:#b8c1d1;font-size:10px}
+.mode-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}.mode{padding:10px 6px;border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:11px;color:#b9c2d2;font-size:10px}.mode.active{border-color:var(--accent);background:rgba(118,87,255,.15);color:white}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.control{background:rgba(255,255,255,.035);border:1px solid var(--border);border-radius:15px;padding:13px}.control label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
+select{width:100%;padding:9px;border-radius:9px;outline:0;border:1px solid var(--border);background:#111722;color:var(--text)}
+input[type=range]{width:100%;accent-color:var(--accent)}.range{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:6px}.range strong{color:var(--text)}
+.generate{width:100%;height:57px;margin-top:16px;font-size:15px;font-weight:800}
+.voice-panel{padding:21px}.voice-grid{display:flex;flex-direction:column;gap:9px;max-height:680px;overflow:auto}
+.voice-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:15px;border:1px solid var(--border);background:rgba(255,255,255,.025)}
+.voice-card.active{border-color:var(--accent);background:rgba(118,87,255,.12)}
+.avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#20283a;flex-shrink:0}.info{flex:1}.name{font-size:13px;font-weight:800}.style{font-size:10px;color:var(--muted);margin-top:3px}
+.badge{font-size:8px;padding:4px 7px;border-radius:20px;color:var(--green);border:1px solid rgba(39,220,139,.25)}.preview{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.05);color:white}
+.output{margin-top:22px;padding:21px}.audio-box{display:flex;align-items:center;gap:14px;padding:17px;border-radius:17px;border:1px solid var(--border);background:rgba(255,255,255,.025)}
+.play-main{width:50px;height:50px;border:0;border-radius:50%;color:white;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.wave{flex:1;height:58px;display:flex;align-items:center;gap:3px;overflow:hidden}.bar{flex:1;min-width:3px;border-radius:4px;background:linear-gradient(to top,var(--accent),var(--accent2));opacity:.5}
+.audio-actions{display:flex;gap:7px}.icon{width:42px;height:42px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:white}
+.progress{height:5px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:13px}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.audio-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:9px}.status{font-size:11px;color:var(--muted);margin-top:10px}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}}@media(max-width:750px){.text-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.mode-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="brand">
+<div class="logo">◉</div>
+<div>
+<h1>VoiceForge AI Studio</h1>
+<p>Professional AI Narration & Storytelling</p>
+</div>
+</div>
+</header>
+
+<div class="layout">
+
+<main>
+
+<section class="panel editor">
+
+<div class="title">
+<h2>Professional Voice Creation</h2>
+<span id="characters">0 characters</span>
+</div>
+
+<div class="text-grid">
+
+<div class="box">
+<label>Performance / Emotion <span>HOW TO ACT</span></label>
+<textarea id="emotion" placeholder="Describe the emotion and performance..."></textarea>
+
+<div class="quick-tags">
+<button class="tag" data-target="emotion">Calm</button>
+<button class="tag" data-target="emotion">Emotional</button>
+<button class="tag" data-target="emotion">Angry</button>
+<button class="tag" data-target="emotion">Laughing</button>
+<button class="tag" data-target="emotion">Crying</button>
+<button class="tag" data-target="emotion">Excited</button>
+</div>
+</div>
+
+<div class="box">
+<label>Reading Direction <span>HOW TO READ</span></label>
+<textarea id="direction" placeholder="Describe how the text should be read..."></textarea>
+
+<div class="quick-tags">
+<button class="tag" data-target="direction">Slow</button>
+<button class="tag" data-target="direction">Dramatic</button>
+<button class="tag" data-target="direction">Cinematic</button>
+<button class="tag" data-target="direction">Storytelling</button>
+</div>
+</div>
+
+</div>
+
+<div class="box script-box">
+<label>Narration Script <span id="scriptCount">0 characters</span></label>
+<textarea id="script" placeholder="Write your narration, story, documentary, advertisement or any text here..."></textarea>
+</div>
+
+<div class="title" style="margin-top:18px">
+<h2>Performance Mode</h2>
+<span>Choose a style</span>
+</div>
+
+<div class="mode-grid">
+<button class="mode active">📖 Story</button>
+<button class="mode">🎬 Documentary</button>
+<button class="mode">🎭 Character</button>
+<button class="mode">📰 News</button>
+<button class="mode">💥 Trailer</button>
+</div>
+
+<div class="controls">
+
+<div class="control">
+<label>Voice</label>
+<select id="voice"></select>
+</div>
+
+<div class="control">
+<label>Speed</label>
+<input id="speed" type="range" min=".5" max="2" step=".05" value=".9">
+<div class="range">
+<span>Slow</span>
+<strong id="speedValue">0.90x</strong>
+<span>Fast</span>
+</div>
+</div>
+
+<div class="control">
+<label>Pitch</label>
+<input id="pitch" type="range" min=".5" max="1.5" step=".05" value=".85">
+<div class="range">
+<span>Deep</span>
+<strong id="pitchValue">0.85</strong>
+<span>High</span>
+</div>
+</div>
+
+<div class="control">
+<label>Language</label>
+<select id="language">
+<option value="en">English</option>
+</select>
+</div>
+
+</div>
+
+<button class="btn primary generate" id="generate">
+✨ Generate Professional Voice
+</button>
+
+</section>
+
+<section class="panel output">
+
+<div class="title">
+<h2>Generated Voice</h2>
+<span id="duration">00:00</span>
+</div>
+
+<div class="audio-box">
+
+<button class="play-main" id="play">▶</button>
+
+<div class="wave" id="wave"></div>
+
+<div class="audio-actions">
+<button class="icon" id="download">⬇</button>
+<button class="icon" id="stop">■</button>
+</div>
+
+</div>
+
+<div class="progress">
+<div id="progress"></div>
+</div>
+
+<div class="audio-meta">
+<span id="current">00:00</span>
+<span id="total">00:00</span>
+</div>
+
+<div class="status" id="status">
+Ready to create your professional AI voice.
+</div>
+
+</section>
+
+</main>
+
+<aside class="panel voice-panel">
+
+<div class="title">
+<h2>AI Voice Library</h2>
+<span id="voiceCount">28 Voices</span>
+</div>
+
+<div class="voice-grid" id="voiceGrid"></div>
+
+</aside>
+
+</div>
+</div>
+
+<script>
+
+const BACKEND_URL="https://computing-ranging-booth-destiny.trycloudflare.com";
+
+let currentAudio=null;
+let audioURL=null;
+let selectedVoice="af_heart";
+
+const voices=[
+
+["Heart","Warm Natural Voice","🎙️","af_heart"],
+["Alloy","Clear Modern Voice","🔊","af_alloy"],
+["Aoede","Elegant Expressive Voice","✨","af_aoede"],
+["Bella","Elegant Storyteller","🌹","af_bella"],
+["Jessica","Natural Professional Voice","🎧","af_jessica"],
+["Kore","Strong Clear Voice","⚡","af_kore"],
+["Nicole","Soft Emotional Voice","🌙","af_nicole"],
+["Nova","Bright Energetic Voice","⭐","af_nova"],
+["River","Calm Smooth Voice","🌊","af_river"],
+["Sarah","Warm Story Voice","📖","af_sarah"],
+["Sky","Light Natural Voice","☁️","af_sky"],
+
+["Adam","Deep Narrator","🎬","am_adam"],
+["Echo","Cinematic Voice","🔉","am_echo"],
+["Eric","Professional Male Voice","🎙️","am_eric"],
+["Fenrir","Powerful Deep Voice","🐺","am_fenrir"],
+["Liam","Natural Male Voice","🎤","am_liam"],
+["Michael","Professional Narrator","🎧","am_michael"],
+["Onyx","Deep Documentary Voice","🖤","am_onyx"],
+["Puck","Energetic Character Voice","🎭","am_puck"],
+["Santa","Deep Character Voice","🎅","am_santa"],
+
+["Alice","Elegant British Voice","👩","bf_alice"],
+["Emma","Warm British Voice","🌟","bf_emma"],
+["Isabella","Professional British Voice","🎙️","bf_isabella"],
+["Lily","Soft British Storyteller","🌸","bf_lily"],
+
+["Daniel","Deep British Narrator","🎬","bm_daniel"],
+["Fable","Storytelling British Voice","📚","bm_fable"],
+["George","Strong British Voice","🎤","bm_george"],
+["Lewis","Professional British Voice","🎧","bm_lewis"]
+
+];
+
+const voiceSelect=document.getElementById("voice");
+const grid=document.getElementById("voiceGrid");
+
+voices.forEach((v,i)=>{
+
+const option=document.createElement("option");
+option.value=v[3];
+option.textContent=v[0];
+voiceSelect.appendChild(option);
+
+const card=document.createElement("div");
+
+card.className="voice-card"+(i===0?" active":"");
+
+card.innerHTML=`
+<div class="avatar">${v[2]}</div>
+<div class="info">
+<div class="name">${v[0]}</div>
+<div class="style">${v[1]}</div>
+</div>
+<span class="badge">AI</span>
+<button class="preview">▶</button>
+`;
+
+card.onclick=()=>{
+
+document.querySelectorAll(".voice-card")
+.forEach(x=>x.classList.remove("active"));
+
+card.classList.add("active");
+
+selectedVoice=v[3];
+voiceSelect.value=v[3];
+
+};
+
+card.querySelector(".preview").onclick=e=>{
+
+e.stopPropagation();
+
+document.querySelectorAll(".voice-card")
+.forEach(x=>x.classList.remove("active"));
+
+card.classList.add("active");
+
+selectedVoice=v[3];
+voiceSelect.value=v[3];
+
+previewVoice();
+
+};
+
+grid.appendChild(card);
+
+});
+
+voiceSelect.onchange=()=>{
+
+selectedVoice=voiceSelect.value;
+
+const index=voices.findIndex(v=>v[3]===selectedVoice);
+
+document.querySelectorAll(".voice-card")
+.forEach((card,i)=>{
+card.classList.toggle("active",i===index);
+});
+
+};
+
+function createWave(){
+
+const wave=document.getElementById("wave");
+
+wave.innerHTML="";
+
+for(let i=0;i<90;i++){
+
+const bar=document.createElement("div");
+
+bar.className="bar";
+
+bar.style.height=(12+Math.random()*88)+"%";
+
+wave.appendChild(bar);
+
+}
+
+}
+
+createWave();
+
+const script=document.getElementById("script");
+
+script.oninput=()=>{
+
+const n=script.value.length.toLocaleString();
+
+document.getElementById("characters").textContent=n+" characters";
+
+document.getElementById("scriptCount").textContent=n+" characters";
+
+};
+
+document.getElementById("speed").oninput=e=>{
+
+document.getElementById("speedValue").textContent=
+Number(e.target.value).toFixed(2)+"x";
+
+};
+
+document.getElementById("pitch").oninput=e=>{
+
+document.getElementById("pitchValue").textContent=
+Number(e.target.value).toFixed(2);
+
+};
+
+document.querySelectorAll(".tag").forEach(tag=>{
+
+tag.onclick=()=>{
+
+const target=document.getElementById(tag.dataset.target);
+
+target.value+=(target.value?" ":"")+tag.textContent+".";
+
+};
+
+});
+
+document.querySelectorAll(".mode").forEach(btn=>{
+
+btn.onclick=()=>{
+
+document.querySelectorAll(".mode")
+.forEach(x=>x.classList.remove("active"));
+
+btn.classList.add("active");
+
+};
+
+});
+
+async function generateVoice(text=null){
+
+const finalText=text||script.value.trim();
+
+if(!finalText){
+
+document.getElementById("status")
+.textContent="Please write a script first.";
+
+return;
+
+}
+
+const status=document.getElementById("status");
+
+status.textContent="Generating AI voice... Please wait.";
+
+const formData=new FormData();
+
+formData.append("text",finalText);
+
+formData.append(
+"voice",
+document.getElementById("voice").value
+);
+
+formData.append(
+"speed",
+document.getElementById("speed").value
+);
+
+try{
+
+const response=await fetch(
+BACKEND_URL+"/api/tts",
+{
+method:"POST",
+body:formData
+}
+);
+
+if(!response.ok){
+
+const errorText=await response.text();
+
+throw new Error(errorText||"Backend error");
+
+}
+
+const blob=await response.blob();
+
+audioURL=URL.createObjectURL(blob);
+
+if(currentAudio){
+
+currentAudio.pause();
+
+currentAudio.src="";
+
+}
+
+currentAudio=new Audio(audioURL);
+
+currentAudio.onloadedmetadata=()=>{
+
+const duration=currentAudio.duration;
+
+document.getElementById("duration")
+.textContent=formatTime(duration);
+
+document.getElementById("total")
+.textContent=formatTime(duration);
+
+};
+
+currentAudio.ontimeupdate=()=>{
+
+if(!currentAudio.duration)return;
+
+const percent=
+(currentAudio.currentTime/currentAudio.duration)*100;
+
+document.getElementById("progress")
+.style.width=percent+"%";
+
+document.getElementById("current")
+.textContent=formatTime(currentAudio.currentTime);
+
+};
+
+currentAudio.onended=()=>{
+
+document.getElementById("play")
+.textContent="▶";
+
+};
+
+status.textContent="AI voice generated successfully.";
+
+await currentAudio.play();
+
+document.getElementById("play")
+.textContent="⏸";
+
+}catch(error){
+
+status.textContent=
+"Generation failed. Check that your Colab Backend is running.";
+
+console.error(error);
+
+}
+
+}
+
+function previewVoice(){
+
+generateVoice(
+"Hello, this is a preview of your selected professional AI voice."
+);
+
+}
+
+function formatTime(seconds){
+
+if(!isFinite(seconds))return"00:00";
+
+return String(Math.floor(seconds/60))
+.padStart(2,"0")
++":"+String(Math.floor(seconds%60))
+.padStart(2,"0");
+
+}
+
+document.getElementById("generate").onclick=()=>{
+
+generateVoice();
+
+};
+
+document.getElementById("play").onclick=()=>{
+
+if(!currentAudio){
+
+generateVoice();
+
+return;
+
+}
+
+if(currentAudio.paused){
+
+currentAudio.play();
+
+document.getElementById("play")
+.textContent="⏸";
+
+}else{
+
+currentAudio.pause();
+
+document.getElementById("play")
+.textContent="▶";
+
+}
+
+};
+
+document.getElementById("stop").onclick=()=>{
+
+if(currentAudio){
+
+currentAudio.pause();
+
+currentAudio.currentTime=0;
+
+document.getElementById("play")
+.textContent="▶";
+
+document.getElementById("progress")
+.style.width="0%";
+
+document.getElementById("current")
+.textContent="00:00";
+
+}
+
+};
+
+document.getElementById("download").onclick=()=>{
+
+if(!audioURL){
+
+document.getElementById("status")
+.textContent="Generate a voice first.";
+
+return;
+
+}
+
+const a=document.createElement("a");
+
+a.href=audioURL;
+
+a.download="voiceforge-generated.wav";
+
+a.click();
+
+};
+
+</script>
+
+</body>
+</html>
